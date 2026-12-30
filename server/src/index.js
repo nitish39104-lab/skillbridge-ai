@@ -24,8 +24,11 @@ app.use(
 );
 app.use(express.json());
 
-// Connect database (with automatic in-memory fallback)
-connectDB();
+// Ensure database is connected before handling API requests (important for serverless cold starts)
+app.use(async (_req, _res, next) => {
+  await connectDB();
+  next();
+});
 
 const tokenFor = (user) =>
   jwt.sign({ id: String(user.id || user._id), email: user.email }, secret, { expiresIn: '7d' });
@@ -390,4 +393,10 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ message: 'Internal server error.' });
 });
 
-app.listen(port, () => console.log(`SkillBridge API running at http://localhost:${port}`));
+const isServerless = Boolean(process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME);
+if (!isServerless) {
+  connectDB();
+  app.listen(port, () => console.log(`SkillBridge API running at http://localhost:${port}`));
+}
+
+export default app;

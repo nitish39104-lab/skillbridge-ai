@@ -2,6 +2,8 @@ import crypto from 'crypto';
 import mongoose from 'mongoose';
 
 let isMongo = false;
+let connectPromise = null;
+let warnedNoMongo = false;
 const inMemoryUsers = new Map();
 
 const UserSchema = new mongoose.Schema({
@@ -29,18 +31,30 @@ function normalizeEmail(email) {
 }
 
 export async function connectDB() {
+  if (isMongo) return;
+  if (connectPromise) return connectPromise;
+
   const uri = process.env.MONGODB_URI;
   if (!uri) {
-    console.log('No MONGODB_URI provided. Running in in-memory store mode.');
+    if (!warnedNoMongo) {
+      warnedNoMongo = true;
+      console.log('No MONGODB_URI provided. Running in in-memory store mode.');
+    }
     return;
   }
-  try {
-    await mongoose.connect(uri);
-    isMongo = true;
-    console.log('Successfully connected to MongoDB.');
-  } catch (err) {
-    console.error('MongoDB connection failed. Falling back to in-memory store. Error:', err.message);
-  }
+
+  connectPromise = mongoose
+    .connect(uri)
+    .then(() => {
+      isMongo = true;
+      console.log('Successfully connected to MongoDB.');
+    })
+    .catch((err) => {
+      connectPromise = null;
+      console.error('MongoDB connection failed. Falling back to in-memory store. Error:', err.message);
+    });
+
+  return connectPromise;
 }
 
 export async function getUserByEmail(email) {
