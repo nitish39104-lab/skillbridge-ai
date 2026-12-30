@@ -1,0 +1,5 @@
+# When your backend is deployed (Render / Railway / Fly.io), uncomment the line
+# below and replace the URL with your real backend URL (keep /api/:splat):
+# /api/*  https://your-backend-url.onrender.com/api/:splat  200!
+
+/*  /index.html  200

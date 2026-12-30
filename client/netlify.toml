@@ -1,0 +1,14 @@
+# Replace the placeholder below with your deployed backend URL and uncomment
+# the block if you want Netlify to proxy /api/* requests.
+# Alternatively, set VITE_API_URL in Netlify's Environment Variables.
+#
+# [[redirects]]
+#   from = "/api/*"
+#   to = "https://your-backend-url.onrender.com/api/:splat"
+#   status = 200
+#   force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
