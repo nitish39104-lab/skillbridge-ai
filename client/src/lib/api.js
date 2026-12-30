@@ -16,6 +16,9 @@ export function getApiUrl() {
     if (hostname === 'localhost' || hostname === '127.0.0.1') {
       return '/api';
     }
+    if (hostname.endsWith('.netlify.app')) {
+      return '/.netlify/functions/api';
+    }
   }
 
   // Production deployments should set VITE_API_URL or configure an /api proxy.
